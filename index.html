@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>LingvAddict - Согласие</title>
+  <style>
+    body { font-family: sans-serif; background: #FAF7F2; display: flex; justify-content: center; padding: 50px; }
+    .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+    input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+    button { width: 100%; padding: 12px; margin: 5px 0; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    .btn-yes { background: #6B21A8; color: white; }
+    .btn-no { background: #eee; color: #444; }
+    .hidden { display: none; }
+    #status-msg { margin-top: 15px; font-size: 14px; color: #666; }
+  </style>
+
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+</head>
+<body>
+
+<div class="card" id="main-card">
+  <h2 style="color: #6B21A8;">LingvAddict</h2>
+  <p>Разрешение на видео</p>
+  
+  <input type="text" id="parent_name" placeholder="Ваше Имя">
+  <input type="text" id="child_name" placeholder="Имя ребенка (опция)">
+  
+  <button class="btn-yes" onclick="send('СОГЛАСИЕ')">Да, разрешаю</button>
+  <button class="btn-no" onclick="send('ОТКАЗ')">Нет, не хочу</button>
+  
+  <div id="status-msg"></div>
+</div>
+
+<div class="card hidden" id="thanks-card">
+  <h2>Готово!</h2>
+  <p id="result-text"></p>
+</div>
+
+<script type="text/javascript">
+  // ИНИЦИАЛИЗАЦИЯ
+  (function() {
+    emailjs.init("9FE6h2CX3GfOY_NU8");
+  })();
+
+  function send(action) {
+    const name = document.getElementById('parent_name').value.trim();
+    const statusDiv = document.getElementById('status-msg');
+    
+    if (action === 'СОГЛАСИЕ' && !name) {
+      alert("Введите ваше имя");
+      return;
+    }
+
+    statusDiv.innerText = "Отправка... подождите";
+    
+    const params = {
+      parent_name: name || "Аноним",
+      child_name: document.getElementById('child_name').value || "—",
+      action: action,
+      action_text: action === 'СОГЛАСИЕ' ? "Разрешил публикацию" : "Отказал",
+      date: new Date().toLocaleString()
+    };
+
+    // Прямой вызов
+    emailjs.send("service_36c0dpk", "template_bjphp9o", params)
+      .then(function() {
+        document.getElementById('main-card').classList.add('hidden');
+        document.getElementById('thanks-card').classList.remove('hidden');
+        document.getElementById('result-text').innerText = "Ваш ответ (" + action + ") успешно доставлен.";
+      }, function(error) {
+        alert("Ошибка! Проверьте ID в EmailJS или интернет.");
+        console.log("Ошибка:", error);
+        statusDiv.innerText = "";
+      });
+  }
+</script>
+
+</body>
+</html>
